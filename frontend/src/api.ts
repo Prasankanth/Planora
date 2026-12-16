@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 // The ONE place that knows where the backend lives.
-export const api = axios.create({ baseURL: 'http://localhost:8080/api' });
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',
+});
 
 // Attach the login token to every request automatically.
 api.interceptors.request.use((cfg) => {

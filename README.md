@@ -11,7 +11,7 @@ pattern (see Roadmap).
 |---|---|---|
 | JDK | 17 or 21 (Temurin) | runs Spring Boot |
 | IntelliJ IDEA Community | latest | edit/run backend (Maven is built in) |
-| MySQL Server + Workbench | 8.x | database |
+| PostgreSQL | 15+ | database |
 | Node.js | 20 LTS or newer | runs React |
 | VS Code | latest | edit frontend |
 | Git | latest | GitHub |
@@ -23,10 +23,10 @@ Groq (console.groq.com) is another free option. In the provider's docs, check th
 Any OpenAI-compatible provider works: you only change AI_BASE_URL, AI_API_KEY, AI_MODEL.
 
 ## 3. Run the backend
-1. Open MySQL Workbench, run `database/create_database.sql`.
+1. Create a PostgreSQL database named `planora` (or update the datasource URL below).
 2. Open the `backend` folder in IntelliJ (it imports Maven automatically; enable Lombok annotation processing if asked).
 3. Run > Edit Configurations > PlanoraApplication > Environment variables:
-   `DB_PASSWORD=...;AI_API_KEY=...;AI_MODEL=<current model name>;JWT_SECRET=<long random text>`
+   `DB_USER=postgres;DB_PASSWORD=...;AI_API_KEY=...;AI_MODEL=<current model name>;JWT_SECRET=<long random text>`
 4. Click Run. Tables are created automatically. Backend: http://localhost:8080
 
 ## 4. Run the frontend
@@ -85,6 +85,15 @@ Pattern: Entity -> Repository -> Service -> Controller -> React page.
 - 403 on every call: token missing/expired -> login again.
 - "AI key is not configured": set AI_API_KEY and restart the backend.
 - AI error 404/400: model name is wrong or retired -> check provider docs.
-- "Access denied for user root": wrong DB_PASSWORD.
-- CORS error: frontend must run on port 5173 (or edit SecurityConfig.cors()).
+- Database authentication error: check DB_USER and DB_PASSWORD.
+- CORS error: check CORS_ALLOWED_ORIGINS for the frontend origin.
 - Scanned PDFs show "text not readable": they are images and need OCR.
+
+## 10. Deploy to Render and Neon
+1. Create a PostgreSQL project in Neon and copy its connection details. Use a JDBC URL in the form `jdbc:postgresql://<host>/<database>?sslmode=require`.
+2. Push this repository to GitHub and create a Render Blueprint from `render.yaml`.
+3. When prompted, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` from Neon. Render generates `JWT_SECRET`.
+4. The Blueprint deploys `planora-backend` and `planora-frontend` on Render's free plans. The frontend points to the backend and CORS is restricted to the frontend URL.
+5. Add `AI_API_KEY` to the backend's Render environment if Nora's AI features are needed.
+
+Render's free backend filesystem is ephemeral: uploaded files may be lost when the service restarts or redeploys. The database remains in Neon.
