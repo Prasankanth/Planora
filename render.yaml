@@ -3,6 +3,7 @@ services:
     name: planora-backend
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     envVars:
@@ -20,7 +21,6 @@ services:
   - type: web
     name: planora-frontend
     runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
